@@ -47,3 +47,8 @@ create policy "logs: solo dueña" on public.habit_logs
     user_id = (select auth.uid())
     and exists (select 1 from public.habits h where h.id = habit_id and h.user_id = (select auth.uid()))
   );
+
+-- Permisos: solo una persona con sesión iniciada puede usar las tablas
+-- (y las reglas de arriba limitan a sus propias filas). Sin sesión, nada.
+grant select, insert, update, delete on public.habits, public.habit_logs to authenticated;
+revoke all on public.habits, public.habit_logs from anon;
