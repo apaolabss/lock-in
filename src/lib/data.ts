@@ -35,7 +35,10 @@ function supabaseApi(sb: SupabaseClient): Api {
     },
     async signIn(email, password) {
       const { error } = await sb.auth.signInWithPassword({ email, password })
-      if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : error.message)
+      if (!error) return
+      if (error.code === 'invalid_credentials') throw new Error('Correo o contraseña incorrectos. Usa la contraseña de tu usuaria (Authentication → Users), no la de la base de datos.')
+      if (error.code === 'email_not_confirmed') throw new Error('Tu usuaria no está confirmada. En Supabase créala de nuevo marcando "Auto Confirm User".')
+      throw new Error(error.message)
     },
     async signOut() {
       await sb.auth.signOut()
